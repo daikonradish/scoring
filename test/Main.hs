@@ -1,8 +1,10 @@
 module Main where
 
 import BinaryClassification ( accuracyScore, confusionMetrics, f1Score, precisionScore, recallScore, rocAucScore )
+import Regression ( maeScore, mapeScore, mseScore )
 
 import qualified BinaryTestCases as BTC
+import qualified RegressionTestCases as RTC
 
 import Test.HUnit
 import Control.Monad ( unless )
@@ -38,12 +40,12 @@ binaryTests = test
         (accuracyScore BTC.pdIrisActual BTC.pdIrisActual)
     , assertEqual
         "TP, FP, FN, TN of simple case"
-        (2, 1, 1, 2) $
-        confusionMetrics BTC.simpleActual BTC.simplePredicted
+        (2, 1, 1, 2)
+        (confusionMetrics BTC.simpleActual BTC.simplePredicted)
     , assertEqual
         "TN, FP, FN, TP of pd Iris case"
-        (22, 3, 8, 17) $
-        confusionMetrics BTC.pdIrisActual BTC.pdIrisPredicted
+        (22, 3, 8, 17)
+        (confusionMetrics BTC.pdIrisActual BTC.pdIrisPredicted)
     , assertAlmostEqual
         "Precision of pd Iris"
         threeDecimalPlaces
@@ -71,6 +73,31 @@ binaryTests = test
         (rocAucScore BTC.complicatedActual BTC.complicatedProbs)
     ]
 
+regressionTests :: Test
+regressionTests = test
+    [ assertAlmostEqual
+        "MSE of true vs pred"
+        fiveDecimalPlaces
+        1.0
+        (mseScore RTC.pdYActual RTC.pdYPred)
+    ,  assertAlmostEqual
+        "MAE of true vs pred"
+        fiveDecimalPlaces
+        1.0
+        (maeScore RTC.pdYActual RTC.pdYPred)
+    , assertAlmostEqual
+        "MAPE of true vs pred"
+        fiveDecimalPlaces
+        2.0000000089584112e9
+        (mapeScore RTC.pdYActual RTC.pdYPred)
+    ]
+
+allTests :: Test
+allTests = TestList
+    [ TestLabel "Binary Classification Tests" binaryTests
+    , TestLabel "Regression Tests" regressionTests
+    ]
+
 main :: IO Counts
 main = do
-    runTestTT binaryTests
+    runTestTT allTests
